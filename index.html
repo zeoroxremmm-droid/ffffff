@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ CyberBloom Planner V7.5 (iPhone Lockscreen Focus Edition)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Prompt:wght@300;400;500;600;700&family=Itim&family=Inter:wght@300;400;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #060608;
+            color: #f4f4f5;
+        }
+        .font-cute { font-family: 'Mitr', sans-serif; }
+        .font-diary { font-family: 'Itim', cursive; font-size: 1.1rem; }
+        
+        /* ฟอนต์สไตล์ iPhone Clock */
+        .font-iphone {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            letter-spacing: -0.05em;
+            line-height: 1;
+        }
+
+        @keyframes neon-flow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .neon-box {
+            position: relative;
+            background: #0d0d11;
+            border: 2px solid transparent;
+            background-image: linear-gradient(#0d0d11, #0d0d11), linear-gradient(90deg, #3b82f6, #ff007f, #10b981);
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            background-size: 300% 300%;
+            animation: neon-flow 6s ease infinite;
+        }
+
+        .interactive-card {
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            background: #0f0f15;
+        }
+        .interactive-card:hover {
+            border-color: #ff007f !important;
+            box-shadow: 0 10px 25px rgba(255, 0, 127, 0.15);
+        }
+
+        .cyber-btn {
+            transition: all 0.2s ease;
+        }
+        .cyber-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 12px rgba(255, 0, 127, 0.5);
+        }
+
+        .tab-active {
+            background-color: #ff007f !important;
+            color: #000000 !important;
+            box-shadow: 0 0 15px #ff007f;
+        }
+
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button {
+            -webkit-appearance: none; margin: 0;
+        }
+        input[type=number] { -moz-appearance: textfield; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #ff007f; border-radius: 10px; }
+
+        /* สไตล์ขยายเฉพาะตัวจับเวลาเต็มจอ */
+        #timer-card-wrapper:fullscreen {
+            background-color: #000000 !important;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem;
+        }
+        #timer-card-wrapper:fullscreen #iphone-customizer-box {
+            display: none; /* ซ่อนตัวปรับแต่งตอนเต็มจอ */
+        }
+        #timer-card-wrapper:fullscreen #timer-display {
+            font-size: 12vw !important; /* ใหญ่เต็มตาสุดๆ */
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12 overflow-x-hidden">
+
+    <!-- MEGA TIME'S UP OVERLAY MODAL (ขึ้นตรงกลางจอตอนหมดเวลา) -->
+    <div id="times-up-modal" class="fixed inset-0 bg-black/95 z-50 hidden flex flex-col items-center justify-center p-6 text-center">
+        <div class="space-y-6 max-w-xl bg-zinc-900 border-4 border-red-500 rounded-3xl p-10 shadow-[0_0_50px_#ef4444] animate-pulse">
+            <i class="fa-solid fa-circle-bell text-7xl text-red-500 block mb-2"></i>
+            <h2 class="text-4xl md:text-5xl font-black text-red-500 font-cute tracking-wider">⏰ หมดเวลาโฟกัสแล้ว! ⏰</h2>
+            <p id="modal-focus-target" class="text-lg text-zinc-300 font-cute">"ได้เวลาพักผ่อนสายตาและยืดเส้นสายแล้วนะคนเก่ง"</p>
+            
+            <button onclick="stopAlarmSound()" class="w-full bg-red-600 hover:bg-red-500 text-white font-black text-2xl py-6 px-12 rounded-2xl shadow-[0_0_30px_#ef4444] transform hover:scale-105 transition-all flex items-center justify-center gap-3">
+                <i class="fa-solid fa-volume-xmark"></i> 🚨 กดหยุดเสียงสัญญาณเตือนค้างคาว 🚨
+            </button>
+        </div>
+    </div>
+
+    <!-- AUTOMATIC SYSTEM ALERT BANNER -->
+    <div id="past-due-banner" class="bg-gradient-to-r from-amber-600 to-red-600 text-white text-xs font-bold px-6 py-2.5 text-center hidden flex items-center justify-center gap-2 shadow-lg animate-pulse">
+        <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+        <span>ตรวจพบงานหรือบันทึกตกค้างในอดีตที่ยังไม่สำเร็จ! <button onclick="switchTab('history')" class="underline ml-1 hover:text-black">คลิกไปตรวจสอบที่คลังประวัติย้อนหลัง</button></span>
+    </div>
+
+    <!-- HEADER -->
+    <header class="bg-black/90 border-b-2 border-pink-500 sticky top-0 z-40 px-6 py-4 flex flex-wrap justify-between items-center gap-4 backdrop-blur-md">
+        <div class="flex items-center space-x-3">
+            <div class="bg-pink-600 text-black p-2.5 rounded-2xl shadow-[0_0_15px_#ff007f]">
+                <i class="fa-solid fa-terminal text-xl"></i>
+            </div>
+            <div>
+                <h1 id="main-title" class="text-2xl font-bold font-cute text-pink-500 tracking-wider">CYBER BLOOM OS v7.5</h1>
+                <p id="main-subtitle" class="text-xs text-zinc-400">ระบบจัดการชีวิต โหมดนาฬิกา iPhone เต็มจอ และคลังบันทึกแยกฟังก์ชันอัจฉริยะ 🧠🔮</p>
+            </div>
+        </div>
+
+        <!-- GLOBAL YEAR SELECTOR -->
+        <div class="flex items-center bg-zinc-900 p-1.5 rounded-xl border border-pink-500/40">
+            <button onclick="adjustYear(-1)" class="w-8 h-8 flex items-center justify-center text-pink-500 font-bold bg-black/50 hover:bg-pink-500 hover:text-black rounded-lg transition-all text-sm"><i class="fa-solid fa-minus"></i></button>
+            <input type="number" id="year-input" value="2026" onchange="setYear(this.value)" class="bg-transparent text-center font-bold font-cute text-lg text-pink-500 w-24 outline-none">
+            <button onclick="adjustYear(1)" class="w-8 h-8 flex items-center justify-center text-pink-500 font-bold bg-black/50 hover:bg-pink-500 hover:text-black rounded-lg transition-all text-sm"><i class="fa-solid fa-plus"></i></button>
+        </div>
+
+        <div class="flex gap-2">
+            <button onclick="requestNotificationPermission()" class="bg-zinc-900 border border-zinc-700 text-zinc-300 px-3 py-2 rounded-xl text-xs font-bold hover:text-pink-400 transition-colors">
+                <i class="fa-solid fa-bell"></i> เปิดแจ้งเตือนระบบ
+            </button>
+            <button onclick="toggleAdminPanel()" class="bg-zinc-900 border border-pink-500 text-pink-500 px-4 py-2 rounded-xl text-xs font-bold cyber-btn">
+                <i class="fa-solid fa-user-shield"></i> ADMIN
+            </button>
+        </div>
+    </header>
+
+    <!-- UI NAVIGATION TABS -->
+    <nav class="max-w-7xl mx-auto px-4 mt-6">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 bg-zinc-900/80 p-2 rounded-2xl border border-zinc-800 shadow-lg">
+            <button id="btn-tab-daily" onclick="switchTab('daily')" class="tab-active py-3 rounded-xl font-cute font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300">
+                <i class="fa-solid fa-calendar-day"></i> แผงงานประจำวัน
+            </button>
+            <button id="btn-tab-fitness" onclick="switchTab('fitness')" class="bg-black text-zinc-400 hover:text-emerald-400 py-3 rounded-xl font-cute font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300">
+                <i class="fa-solid fa-heart-pulse"></i> สุขภาพ & อาหาร
+            </button>
+            <button id="btn-tab-vision" onclick="switchTab('vision')" class="bg-black text-zinc-400 hover:text-cyan-400 py-3 rounded-xl font-cute font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300">
+                <i class="fa-solid fa-piggy-bank"></i> เป้าหมาย & ออมเงิน
+            </button>
+            <button id="btn-tab-history" onclick="switchTab('history')" class="bg-black text-zinc-400 hover:text-purple-400 py-3 rounded-xl font-cute font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300">
+                <i class="fa-solid fa-clock-rotate-left"></i> คลังประวัติ & สรุปผล
+            </button>
+        </div>
+    </nav>
+
+    <!-- PAGE 1: DAILY DASHBOARD -->
+    <div id="page-daily" class="tab-content-zone max-w-7xl mx-auto px-4 mt-4">
+        <section>
+            <div class="grid grid-cols-4 md:grid-cols-12 gap-1.5 bg-zinc-950 p-2 rounded-2xl border border-zinc-800">
+                <script>
+                    const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+                    months.forEach((m, i) => {
+                        document.write(`<button onclick="changeMonth(${i+1})" id="m-${i+1}" class="month-btn py-2 text-xs font-bold rounded-xl transition-all duration-300 ${i===0?'bg-pink-500 text-black shadow-[0_0_10px_#ff007f]':'text-zinc-400 hover:text-pink-400'}">${m}</button>`);
+                    });
+                </script>
+            </div>
+            <div id="days-container" class="flex gap-2 overflow-x-auto py-4 px-1 mt-2 scrollbar-thin"></div>
+        </section>
+
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-2">
+            <!-- LEFT COLUMN (Tasks + Cute Daily Notes) -->
+            <div class="lg:col-span-7 space-y-6">
+                <div class="neon-box rounded-2xl p-4 text-center shadow-lg">
+                    <span class="text-xs font-bold text-pink-400 tracking-widest block animate-pulse">✨ DAILY CONTROL HUB</span>
+                    <h3 id="current-date-title" class="text-xl font-bold font-cute text-white mt-1">ปี 2026 / ม.ค. / วันที่ 1</h3>
+                </div>
+
+                <div class="bg-zinc-900 rounded-3xl p-5 border border-zinc-800 interactive-card">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-cute font-bold text-pink-500 flex items-center gap-2 text-base">
+                            <i class="fa-solid fa-list-check"></i> รายการงานประจำวัน (<span id="task-count">0</span>)
+                        </h3>
+                        <span id="progress-percent" class="text-xs bg-pink-500/20 text-pink-400 px-3 py-1 rounded-full font-bold">0%</span>
+                    </div>
+                    <div class="flex gap-2 mb-4">
+                        <input type="text" id="new-task-input" class="flex-1 bg-black border border-zinc-800 text-sm px-3 py-2 rounded-xl text-white focus:outline-none focus:border-pink-500" placeholder="พิมพ์เพิ่มงานหรือภารกิจวันนี้...">
+                        <button onclick="addNewTask()" class="bg-pink-500 text-black px-5 rounded-xl font-bold hover:bg-pink-600 transition-all"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+                    <div class="space-y-2.5 max-h-[220px] overflow-y-auto pr-1" id="dynamic-tasks-list"></div>
+                </div>
+
+                <!-- CUTE DAILY NOTES -->
+                <div class="bg-zinc-900/90 rounded-3xl p-5 border-2 border-dashed border-pink-500/30 shadow-[0_0_15px_rgba(255,0,127,0.05)]">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-cute font-bold text-pink-400 flex items-center gap-2 text-sm">
+                            <i class="fa-solid fa-heart text-pink-500 animate-pulse"></i> 📝 บันทึกช่วยจำสุดคิ้วท์ประจำวัน (Daily Notes)
+                        </h3>
+                        <button onclick="saveDailyNotes()" class="text-xs bg-pink-500 text-black font-bold px-4 py-1.5 rounded-xl hover:bg-pink-400 shadow-[0_0_10px_rgba(255,0,127,0.3)] transition-all">💾 บันทึกบันทึกช่วยจำ</button>
+                    </div>
+                    <textarea id="daily-note-area" rows="4" class="w-full p-4 rounded-2xl bg-black/70 border border-zinc-800 text-pink-200 placeholder-zinc-600 font-diary focus:ring-2 focus:ring-pink-500 outline-none resize-none leading-relaxed" placeholder="วันนี้เจออะไรดีๆ มาบ้างไหม? พิมพ์จดบันทึกตรงนี้ได้เลยนะคนเก่ง... ✨🧁"></textarea>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN (Hardcore Focus Timer & Digital Detox) -->
+            <div class="lg:col-span-5 space-y-6">
+                
+                <!-- HARDCORE FOCUS TIMER WRAPPER FOR FULLSCREEN -->
+                <div id="timer-card-wrapper" class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 flex flex-col items-center justify-center shadow-2xl transition-all">
+                    <div class="w-full border-b border-zinc-800 pb-3 mb-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-cute font-bold text-white flex items-center gap-2 text-sm">
+                                <i class="fa-solid fa-bolt text-pink-500 animate-bounce"></i> HARDCORE FOCUS TIMER
+                            </h3>
+                            <!-- FULLSCREEN TOGGLE BUTTON -->
+                            <button onclick="toggleFullscreenTimer()" class="bg-zinc-800 hover:bg-pink-500 hover:text-black border border-zinc-700 text-zinc-300 px-3 py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1">
+                                <i class="fa-solid fa-expand"></i> 🖵 เต็มจอ
+                            </button>
+                        </div>
+                        
+                        <!-- FOCUS TARGET INPUT -->
+                        <div class="mb-3">
+                            <input type="text" id="timer-focus-target" placeholder="🔥 กำลังโฟกัสเรื่องอะไร? (เช่น อ่านหนังสือ, เคลียร์โค้ด)" class="w-full bg-black border border-zinc-800 text-xs px-3 py-2.5 rounded-xl text-center text-zinc-200 focus:outline-none focus:border-pink-500 font-cute">
+                        </div>
+                        
+                        <div class="bg-black p-3 rounded-xl border border-zinc-800 mb-3 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs text-zinc-400 font-bold">🎯 กำหนดเวลา/วินาที:</span>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="custom-min" min="0" max="599" placeholder="นาที" class="w-14 bg-zinc-900 text-center text-pink-500 font-bold p-1 rounded border border-pink-500/30 text-xs focus:outline-none">
+                                <span class="text-xs text-zinc-500">:</span>
+                                <input type="number" id="custom-sec" min="0" max="59" placeholder="วิ" class="w-14 bg-zinc-900 text-center text-pink-500 font-bold p-1 rounded border border-pink-500/30 text-xs focus:outline-none">
+                                <button onclick="setCustomTimer()" class="ml-1 bg-pink-500/20 text-pink-400 border border-pink-500/40 px-2 py-1 rounded text-xs font-bold hover:bg-pink-500 hover:text-black transition-all">ตั้งค่า</button>
+                            </div>
+                        </div>
+
+                        <!-- SOUND CONTROLS -->
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-[11px] text-pink-400 font-bold">🔔 เลือกสัญญาณเตือน / ใส่เสียงของคุณเอง</label>
+                        </div>
+                        <div class="flex flex-col gap-2 mt-1.5">
+                            <select id="sound-select" onchange="checkSoundSelectType()" class="w-full bg-zinc-950 border border-pink-500/40 text-pink-400 text-xs px-2 py-2 rounded-lg focus:outline-none">
+                                <option value="cyber">⚡ Cyber Wave Heavy (เสียงสังเคราะห์ไซเบอร์)</option>
+                                <option value="arcade">🕹️ Retro Arcade Alarm (เกมกดโบราณ)</option>
+                                <option value="custom">📁 [เสียงส่วนตัวของคุณ] เล่นจากไฟล์ที่อัปโหลด</option>
+                            </select>
+                            
+                            <!-- Custom File Input -->
+                            <div class="flex items-center gap-2">
+                                <input type="file" id="custom-audio-file" accept="audio/*" onchange="uploadCustomAudio(event)" class="text-xs text-zinc-500 file:mr-2 file:py-1 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-zinc-800 file:text-zinc-300 hover:file:bg-pink-500 hover:file:text-black cursor-pointer w-full">
+                            </div>
+                            <button onclick="testSound()" class="w-full bg-zinc-800 text-zinc-300 py-1.5 rounded-lg text-xs hover:bg-pink-500 hover:text-black transition-all font-bold">⚙️ ทดลองฟังเสียงสัญญาณ (ยาว 30 วินาที)</button>
+                        </div>
+                    </div>
+
+                    <!-- NEW IPHONE LOCKSCREEN CUSTOMIZER ROW -->
+                    <div id="iphone-customizer-box" class="w-full bg-black/60 border border-zinc-800 rounded-xl p-2.5 mb-4 text-xs space-y-2">
+                        <div class="text-[11px] text-zinc-400 font-bold flex justify-between">
+                            <span>🎨 ปรับแต่งนาฬิกาสไตล์ iPhone Lock Screen</span>
+                            <button onclick="resetClockStyle()" class="text-pink-500 underline text-[10px]">รีเซ็ตค่าเริ่มต้น</button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 items-center">
+                            <div>
+                                <label class="text-[10px] text-zinc-500 block">สีตัวอักษร:</label>
+                                <input type="color" id="clock-color-picker" value="#ffffff" oninput="updateClockStyle()" class="w-full bg-transparent h-6 border-0 cursor-pointer rounded">
+                            </div>
+                            <div class="col-span-2">
+                                <label class="text-[10px] text-zinc-500 block">ความหนา/ยืดตัวอักษร: <span id="weight-val">900</span></label>
+                                <input type="range" id="clock-weight-slider" min="300" max="900" step="100" value="900" oninput="updateClockStyle()" class="w-full accent-pink-500 cursor-pointer">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-zinc-500 block">ขนาดฟอนต์หน้าจอปรกติ: <span id="size-val">3.5rem</span></label>
+                            <input type="range" id="clock-size-slider" min="2" max="6" step="0.1" value="3.5" oninput="updateClockStyle()" class="w-full accent-pink-500 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <!-- GIANT ALARM STOP BUTTON (เมื่อมีเสียงแจ้งเตือนขึ้นจะเด่นขึ้นมา) -->
+                    <button id="stop-alarm-btn" onclick="stopAlarmSound()" class="hidden w-full bg-gradient-to-r from-red-600 to-amber-600 text-white font-black text-xl py-4 rounded-2xl mb-4 animate-bounce shadow-[0_0_25px_#ef4444] text-center flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-volume-xmark"></i> 🚨 กดหยุดเสียงสัญญาณเตือน!
+                    </button>
+
+                    <!-- THE IPHONE STYLE CLOCK DISPLAY -->
+                    <div class="my-4 text-center w-full">
+                        <div id="active-focus-label" class="text-xs text-pink-400 font-cute mb-1 tracking-wider hidden animate-pulse">📝 กำลังทำ: [ไม่มีหัวข้อ]</div>
+                        <div id="timer-display" class="font-iphone font-black text-white tracking-tighter drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]" style="font-size: 3.5rem; font-weight: 900;">00:25:00</div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 w-full mt-2">
+                        <button onclick="toggleTimer()" id="btn-timer-start" class="bg-pink-500 text-black font-bold py-3 rounded-xl text-xs cyber-btn shadow-[0_0_15px_#ff007f]">▶ START FOCUS</button>
+                        <button onclick="resetTimer()" class="bg-zinc-900 border border-zinc-800 text-zinc-400 py-3 rounded-xl text-xs cyber-btn">🔄 RESET</button>
+                    </div>
+                </div>
+
+                <!-- CYBER DIGITAL DETOX MODE -->
+                <div class="bg-gradient-to-br from-indigo-950 to-slate-900 border-2 border-indigo-500/40 rounded-3xl p-5 shadow-xl text-center relative overflow-hidden">
+                    <div id="detox-normal-view">
+                        <h3 class="font-cute font-bold text-indigo-400 flex items-center justify-center gap-2 text-sm mb-1">
+                            <i class="fa-solid fa-mobile-screen-button"></i> โหมดวางมือถือ (Digital Detox)
+                        </h3>
+                        <p class="text-[11px] text-zinc-400 mb-4">หยุดไถหน้าจอโซเชียลมีเดีย แล้วออกไปขยับร่างกายทำอย่างอื่นกันเถอะ!</p>
+                        
+                        <div class="bg-black/50 p-3 rounded-xl border border-indigo-500/20 mb-4">
+                            <span class="text-[11px] text-zinc-400 block mb-1">💡 ไอเดียกิจกรรมน่าทำตอนนี้:</span>
+                            <div id="detox-suggestion" class="text-xs font-bold text-indigo-300 font-cute">"ลุกขึ้นบิดขี้เกียจ ยืดเส้นสาย และเดินไปดื่มน้ำเปล่า 1 แก้วเต็ม"</div>
+                        </div>
+
+                        <button onclick="startDetoxMode()" class="bg-indigo-600 text-white text-xs font-bold py-2 px-6 rounded-xl shadow-[0_0_15px_rgba(79,70,229,0.5)] hover:bg-indigo-500 transition-all w-full">🔒 เปิดโหมดหักดิบ (Detox Challenge)</button>
+                    </div>
+
+                    <!-- DETOX ON-GOING VIEW (LOCKED) -->
+                    <div id="detox-active-view" class="hidden py-6 space-y-4">
+                        <i class="fa-solid fa-ban text-4xl text-red-500 animate-pulse"></i>
+                        <h4 class="text-lg font-black text-white font-cute tracking-wide">โหมดลดการเสพติดหน้าจอกำลังทำงาน</h4>
+                        <p class="text-xs text-zinc-400 px-4">"กรุณาวางมือถือคว่ำหน้าลง แล้วหันไปทำกิจกรรมออฟไลน์ข้างนอกสักครู่เพื่อสุขภาพสายตาและสมองของคุณ"</p>
+                        <div class="text-2xl font-mono font-bold text-indigo-400 bg-black/60 py-2 rounded-xl max-w-[180px] mx-auto border border-indigo-500/30" id="detox-timer-lbl">15:00</div>
+                        <button onclick="stopDetoxMode()" class="text-[10px] text-zinc-500 underline hover:text-zinc-300">ยอมแพ้/ปิดก่อนกำหนด</button>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- PAGE 2: HEALTH & NUTRITION -->
+    <div id="page-fitness" class="tab-content-zone max-w-7xl mx-auto px-4 mt-6 hidden">
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- LEFT AREA: BMR/TDEE & MEDICAL DATA -->
+            <div class="lg:col-span-4 space-y-6">
+                <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 interactive-card">
+                    <h3 class="font-cute font-bold text-emerald-400 flex items-center gap-2 text-base mb-4">
+                        <i class="fa-solid fa-calculator"></i> 🧬 คำนวณพลังงานร่างกาย
+                    </h3>
+                    <div class="space-y-3 text-xs">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-zinc-400 block mb-1">น้ำหนัก (กก.)</label>
+                                <input type="number" id="fit-weight" value="65" oninput="calculateFitnessMetrics()" class="w-full bg-black border border-zinc-800 p-2 rounded-xl text-white text-center font-bold">
+                            </div>
+                            <div>
+                                <label class="text-zinc-400 block mb-1">ส่วนสูง (ซม.)</label>
+                                <input type="number" id="fit-height" value="170" oninput="calculateFitnessMetrics()" class="w-full bg-black border border-zinc-800 p-2 rounded-xl text-white text-center font-bold">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-zinc-400 block mb-1">อายุ (ปี)</label>
+                                <input type="number" id="fit-age" value="25" oninput="calculateFitnessMetrics()" class="w-full bg-black border border-zinc-800 p-2 rounded-xl text-white text-center font-bold">
+                            </div>
+                            <div>
+                                <label class="text-zinc-400 block mb-1">เพศ</label>
+                                <select id="fit-gender" onchange="calculateFitnessMetrics()" class="w-full bg-black border border-zinc-800 p-2 rounded-xl text-white font-bold">
+                                    <option value="male">👨 ชาย</option>
+                                    <option value="female">👩 หญิง</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-zinc-400 block mb-1">กิจกรรมประจำวัน</label>
+                            <select id="fit-activity" onchange="calculateFitnessMetrics()" class="w-full bg-black border border-zinc-800 p-2 rounded-xl text-white">
+                                <option value="1.2">นั่งทำงานอยู่กับที่ ไม่ค่อยออกกำลังกาย</option>
+                                <option value="1.375">ออกกำลังกายเบาๆ (1-3 วัน/สัปดาห์)</option>
+                                <option value="1.55">ออกกำลังกายปานกลาง (3-5 วัน/สัปดาห์)</option>
+                                <option value="1.725">ออกกำลังกายหนักหน่วง (6-7 วัน/สัปดาห์)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-zinc-400 block mb-1">⚠️ ข้อควรระวังด้านสุขภาพ / โรคประจำตัว</label>
+                            <input type="text" id="fit-medical" placeholder="ไม่มี" class="w-full bg-black border border-zinc-800 p-2 rounded-xl text-white">
+                        </div>
+                        <div>
+                            <label class="text-zinc-400 block mb-1">🎯 เป้าหมายรูปร่าง</label>
+                            <select id="fit-goal" onchange="calculateFitnessMetrics()" class="w-full bg-black border border-zinc-800 p-2 rounded-xl text-emerald-400 font-bold">
+                                <option value="lose">📉 ลดน้ำหนัก / ลดไขมัน</option>
+                                <option value="maintain">⚖️ รักษาน้ำหนักเพื่อสุขภาพ</option>
+                                <option value="gain">📈 เพิ่มน้ำหนัก / สร้างกล้ามเนื้อ</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 bg-black p-4 rounded-2xl border border-emerald-500/20 space-y-2">
+                        <div class="flex justify-between text-xs"><span class="text-zinc-400">BMR:</span> <span id="res-bmr" class="font-bold text-white">0 kcal</span></div>
+                        <div class="flex justify-between text-xs"><span class="text-zinc-400">TDEE:</span> <span id="res-tdee" class="font-bold text-white">0 kcal</span></div>
+                        <hr class="border-zinc-800 my-1">
+                        <div class="text-center">
+                            <span class="text-[11px] text-emerald-400 font-bold block">🔥 พลังงานเป้าหมายต่อวัน:</span>
+                            <span id="res-target-calories" class="text-2xl font-black text-emerald-400 font-cute">0</span> <span class="text-xs text-emerald-400">kcal</span>
+                        </div>
+                    </div>
+                    <button onclick="saveFitnessProfile()" class="w-full mt-3 bg-emerald-500 hover:bg-emerald-600 text-black font-bold py-2 rounded-xl text-xs transition-colors">💾 บันทึกโปรไฟล์สุขภาพ</button>
+                </div>
+            </div>
+
+            <!-- CENTER AREA: DISCIPLINE CHECKLIST -->
+            <div class="lg:col-span-4 space-y-6">
+                <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 interactive-card">
+                    <h3 class="font-cute font-bold text-blue-400 flex items-center gap-2 text-sm mb-3">
+                        <i class="fa-solid fa-square-check"></i> เช็คลิสต์รักษาวินัยวันนี้
+                    </h3>
+                    <div class="space-y-2 text-xs">
+                        <label class="flex items-center gap-2 bg-black p-2.5 rounded-xl border border-zinc-800 cursor-pointer"><input type="checkbox" id="ex-check-weight" onchange="saveFitnessDailyData()" class="accent-blue-500"> 💪 เวทเทรนนิ่ง (Weight Training)</label>
+                        <label class="flex items-center gap-2 bg-black p-2.5 rounded-xl border border-zinc-800 cursor-pointer"><input type="checkbox" id="ex-check-cardio" onchange="saveFitnessDailyData()" class="accent-blue-500"> 🏃 คาร์ดิโอ / ออกกำลังกาย 30 นาที+</label>
+                        <label class="flex items-center gap-2 bg-black p-2.5 rounded-xl border border-zinc-800 cursor-pointer"><input type="checkbox" id="ex-check-water" onchange="saveFitnessDailyData()" class="accent-blue-500"> 💧 ดื่มน้ำสะอาดครบ 2-3 ลิตร</label>
+                        <label class="flex items-center gap-2 bg-black p-2.5 rounded-xl border border-zinc-800 cursor-pointer"><input type="checkbox" id="ex-check-sleep" onchange="saveFitnessDailyData()" class="accent-blue-500"> 😴 นอนเต็มอิ่ม 7-8 ชม.</label>
+                    </div>
+                    <p class="text-[10px] text-zinc-500 mt-3 text-center">* ติ๊กเลือกแล้วระบบจะเซฟและส่งข้อมูลเข้าหน้าประวัติย้อนหลังทันที</p>
+                </div>
+            </div>
+
+            <!-- RIGHT AREA: DIET TRACKER -->
+            <div class="lg:col-span-4 space-y-6">
+                <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 interactive-card">
+                    <div class="flex justify-between items-center mb-1">
+                        <h3 class="font-cute font-bold text-orange-400 flex items-center gap-2 text-base">
+                            <i class="fa-solid fa-utensils"></i> 🍽️ เมนูอาหารวันนี้
+                        </h3>
+                        <span id="food-total-cal-badge" class="text-xs bg-orange-500/20 text-orange-400 font-bold px-2.5 py-1 rounded-full">0 kcal</span>
+                    </div>
+                    <p class="text-[11px] text-zinc-500 mb-4">คุมแคลอรีประเมินโภชนาการประจำวัน</p>
+
+                    <div class="flex gap-1.5 mb-4">
+                        <input type="text" id="food-name-input" placeholder="อกไก่ปั่น, ข้าวผัด" class="flex-1 bg-black border border-zinc-800 text-xs px-2.5 py-2 rounded-xl text-white focus:outline-none">
+                        <input type="number" id="food-cal-input" placeholder="แคล" class="w-16 bg-black border border-zinc-800 text-xs px-1 py-2 rounded-xl text-center text-orange-400 font-bold focus:outline-none">
+                        <button onclick="addFoodItem()" class="bg-orange-500 text-black px-3 rounded-xl font-bold text-xs hover:bg-orange-600"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+
+                    <div id="food-list-container" class="space-y-2 max-h-[280px] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- PAGE 3: GOALS & WEALTH -->
+    <div id="page-vision" class="tab-content-zone max-w-7xl mx-auto px-4 mt-6 hidden">
+        <section>
+            <!-- DREAM SAVINGS TRACKER -->
+            <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 mb-6">
+                <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
+                    <div>
+                        <h3 class="text-lg font-cute font-bold text-cyan-400 flex items-center gap-2">
+                            <i class="fa-solid fa-vault"></i> 💰 แผงควบคุมการออมเงินเพื่อของในฝัน (Dream Savings)
+                        </h3>
+                        <p class="text-xs text-zinc-400">เก็บหอมรอมริบเพื่อไอเทมชิ้นโปรดของคุณ</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="save-item-name" placeholder="ชื่อของในฝัน..." class="bg-black border border-zinc-800 text-xs px-3 py-2 rounded-xl text-white">
+                        <input type="number" id="save-item-target" placeholder="ราคาเป้าหมาย (บาท)..." class="w-36 bg-black border border-zinc-800 text-xs px-3 py-2 rounded-xl text-white">
+                        <button onclick="addSavingsGoal()" class="bg-cyan-500 text-black text-xs font-bold px-4 py-2 rounded-xl hover:bg-cyan-600 transition-all"><i class="fa-solid fa-plus"></i> เพิ่มเป้าหมาย</button>
+                    </div>
+                </div>
+                <div id="savings-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- ANNUAL GOALS -->
+            <div class="neon-box rounded-3xl p-5 mb-6">
+                <h2 class="text-lg font-cute font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-bullseye text-pink-500"></i> เป้าหมายและปณิธานภาพรวมรายปี ค.ศ. <span id="v-page-year-lbl">2026</span>
+                </h2>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 interactive-card">
+                    <h4 class="text-pink-500 font-cute font-bold text-base mb-3">🎯 1. การงาน & การเรียน</h4>
+                    <textarea id="v-text-career" rows="4" class="w-full bg-black border border-zinc-800 p-3 rounded-xl text-sm text-zinc-200 outline-none resize-none"></textarea>
+                </div>
+                <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 interactive-card">
+                    <h4 class="text-pink-500 font-cute font-bold text-base mb-3">🎯 2. การเงิน & ทรัพย์สิน</h4>
+                    <textarea id="v-text-money" rows="4" class="w-full bg-black border border-zinc-800 p-3 rounded-xl text-sm text-zinc-200 outline-none resize-none"></textarea>
+                </div>
+                <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 interactive-card">
+                    <h4 class="text-pink-500 font-cute font-bold text-base mb-3">🎯 3. สุขภาพ & ไลฟ์สไตล์</h4>
+                    <textarea id="v-text-health" rows="4" class="w-full bg-black border border-zinc-800 p-3 rounded-xl text-sm text-zinc-200 outline-none resize-none"></textarea>
+                </div>
+            </div>
+            <div class="mt-6 text-center">
+                <button onclick="saveYearlyGoalsSeparate()" class="w-full max-w-xl bg-gradient-to-r from-purple-600 to-pink-500 text-white font-cute font-bold text-base py-3 rounded-2xl cyber-btn">💾 บันทึกเป้าหมายรายปี</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- PAGE 4: HISTORY ARCHIVE -->
+    <div id="page-history" class="tab-content-zone max-w-7xl mx-auto px-4 mt-6 hidden">
+        <section class="space-y-6">
+            <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h3 class="font-cute font-bold text-sm text-purple-400"><i class="fa-solid fa-magnifying-glass"></i> ค้นหาด่วนทุกประวัติการบันทึก</h3>
+                    <p class="text-[11px] text-zinc-500">พิมพ์คำค้นหาระบบจะทำการดึงประวัติแยกแต่ละส่วนมาให้ทันที</p>
+                </div>
+                <input type="text" id="history-master-search" oninput="triggerMasterSearch()" placeholder="พิมพ์คำเพื่อค้นหาย้อนหลัง (เช่น อกไก่, ประชุม, วิ่ง)..." class="max-w-md w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- HUB 1 -->
+                <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5">
+                    <h4 class="font-cute font-bold text-pink-500 text-sm mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-list-check"></i> 📋 คลังประวัติภารกิจ & งานประจำวัน
+                    </h4>
+                    <div id="archive-tasks-zone" class="space-y-2 max-h-[250px] overflow-y-auto pr-1 text-xs"></div>
+                </div>
+                <!-- HUB 2 -->
+                <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5">
+                    <h4 class="font-cute font-bold text-amber-400 text-sm mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-book-open"></i> 📝 คลังบันทึกข้อความ & ไดอารี่ช่วยจำ
+                    </h4>
+                    <div id="archive-notes-zone" class="space-y-2 max-h-[250px] overflow-y-auto pr-1 text-xs"></div>
+                </div>
+                <!-- HUB 3 -->
+                <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5">
+                    <h4 class="font-cute font-bold text-emerald-400 text-sm mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-heart-pulse"></i> 🍏 คลังสุขภาพ วินัยประจำวัน & รายการอาหาร
+                    </h4>
+                    <div id="archive-health-zone" class="space-y-2 max-h-[250px] overflow-y-auto pr-1 text-xs"></div>
+                </div>
+                <!-- HUB 4 -->
+                <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5">
+                    <h4 class="font-cute font-bold text-cyan-400 text-sm mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-piggy-bank"></i> 💰 คลังประวัติและสถานะเป้าหมายเงินออม
+                    </h4>
+                    <div id="archive-savings-zone" class="space-y-2 max-h-[250px] overflow-y-auto pr-1 text-xs"></div>
+                </div>
+            </div>
+
+            <!-- TIMELINE -->
+            <div class="bg-zinc-900/60 border border-zinc-800 rounded-3xl p-6 backdrop-blur-md">
+                <h3 class="font-cute font-bold text-base text-white mb-4"><i class="fa-solid fa-clock-rotate-left text-pink-500"></i> Timeline สรุปประวัติกิจกรรมภาพรวมประจำเดือนนี้</h3>
+                <div id="monthly-history-log" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div id="admin-panel" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-zinc-900 border border-pink-500 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+            <button onclick="toggleAdminPanel()" class="absolute top-4 right-4 text-zinc-400 hover:text-pink-500 text-xl"><i class="fa-solid fa-xmark"></i></button>
+            <h2 class="text-lg font-bold font-cute text-pink-500 mb-4">⚙️ คอนโทรลบอร์ดหลังบ้าน</h2>
+            <button onclick="factoryReset()" class="w-full bg-red-600 text-white font-bold py-2 rounded-xl text-xs hover:bg-red-700">ล้างข้อมูลระบบทั้งหมด (Reset)</button>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-pink-500 text-black text-xs font-bold px-5 py-3 rounded-xl shadow-[0_0_15px_#ff007f] transform translate-y-24 opacity-0 transition-all duration-300 z-50">
+        <span id="toast-msg">Success!</span>
+    </div>
+
+    <!-- CORE JAVASCRIPT SYSTEM ENGINE -->
+    <script>
+        let curYear = 2026;
+        let curMonth = 1;
+        let curDay = 1;
+        
+        let timerInterval = null;
+        let timerRemaining = 25 * 60; 
+        let audioCtx = null;
+        let alarmOscillator = null;
+        let customAudioBlobUrl = null;
+        let userAudioElement = new Audio();
+        let isTestingSound = false;
+
+        // Digital Detox
+        let detoxInterval = null;
+        let detoxTimeLeft = 15 * 60;
+        const detoxIdeas = [
+            "🚶 ลุกยืนบิดขี้เกียจ หมุนไหล่ คอ และก้มแตะปลายเท้าลดความตึงล้า",
+            "💧 เดินไปห้องครัว แล้วดื่มน้ำสะอาดเย็นๆ ดับกระหาย 1 แก้วเต็ม",
+            "🧹 จัดระเบียบเคลียร์สิ่งของรกๆ บนโต๊ะทำงานของคุณให้เข้าที่",
+            "📖 หยิบหนังสือเล่มโปรดใกล้ตัวเปิดอ่านแบบตั้งใจให้ได้ 2 หน้ากระดาษ",
+            "มองออกไปนอกหน้าต่าง ดูต้นไม้สีเขียวหรือท้องฟ้าด้านนอก 30 วินาที 🌳",
+            "🧘 หลับตานั่งสมาธิ หายใจเข้า-ออก ลึกๆ ช้าๆ นับ 1 ถึง 10"
+        ];
+
+        let dayMemory = {
+            tasks: [],
+            note: "",
+            workout: { weight: false, cardio: false, water: false, sleep: false },
+            foods: []
+        };
+
+        window.onload = function() {
+            const savedYear = localStorage.getItem('cb_v7_active_year');
+            if (savedYear) { curYear = parseInt(savedYear); document.getElementById('year-input').value = curYear; }
+            
+            // โหลดการตั้งค่ารูปแบบนาฬิกา iPhone ที่เคยบันทึกไว้
+            loadClockStyleSettings();
+            
+            initCalendarAndData();
+            loadYearlyGoalsSeparate();
+            loadFitnessProfile();
+            loadSavingsGoals();
+            checkPastDueDays();
+            cycleDetoxSuggestion();
+        };
+
+        // ระบบเปลี่ยนรูปโฉมสไตล์นาฬิกา iPhone Lock Screen
+        function updateClockStyle() {
+            const color = document.getElementById('clock-color-picker').value;
+            const weight = document.getElementById('clock-weight-slider').value;
+            const size = document.getElementById('clock-size-slider').value;
+
+            document.getElementById('weight-val').innerText = weight;
+            document.getElementById('size-val').innerText = size + "rem";
+
+            const display = document.getElementById('timer-display');
+            display.style.color = color;
+            display.style.fontWeight = weight;
+            
+            // ปรับขนาดเฉพาะตอนที่ไม่ได้อยู่ในโหมด Fullscreen (ถ้าเต็มจอจะใช้เป็นหน่วย vw)
+            if (!document.fullscreenElement) {
+                display.style.fontSize = size + "rem";
+            }
+
+            // บันทึกลงความจำเครื่อง
+            localStorage.setItem('cb_iphone_clock_color', color);
+            localStorage.setItem('cb_iphone_clock_weight', weight);
+            localStorage.setItem('cb_iphone_clock_size', size);
+        }
+
+        function loadClockStyleSettings() {
+            const c = localStorage.getItem('cb_iphone_clock_color') || '#ffffff';
+            const w = localStorage.getItem('cb_iphone_clock_weight') || '900';
+            const s = localStorage.getItem('cb_iphone_clock_size') || '3.5';
+
+            document.getElementById('clock-color-picker').value = c;
+            document.getElementById('clock-weight-slider').value = w;
+            document.getElementById('clock-size-slider').value = s;
+            
+            updateClockStyle();
+        }
+
+        function resetClockStyle() {
+            document.getElementById('clock-color-picker').value = '#ffffff';
+            document.getElementById('clock-weight-slider').value = '900';
+            document.getElementById('clock-size-slider').value = '3.5';
+            updateClockStyle();
+            showToast("🎨 รีเซ็ตหน้าปัดนาฬิกาเรียบร้อย");
+        }
+
+        // โหมดขยายจับเวลาเฉพาะส่วนเต็มหน้าจอ (Fullscreen Focus)
+        function toggleFullscreenTimer() {
+            const target = document.getElementById('timer-card-wrapper');
+            if (!document.fullscreenElement) {
+                target.requestFullscreen().catch(err => {
+                    showToast(`❌ ไม่สามารถเปิดโหมดเต็มจอได้: ${err.message}`);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // คอยตรวจเช็คเพื่อเปลี่ยนขนาดฟอนต์นาฬิกาให้เหมาะสมเมื่อสลับโหมดเต็มจอ
+        document.addEventListener('fullscreenchange', () => {
+            const display = document.getElementById('timer-display');
+            if (document.fullscreenElement) {
+                display.style.fontSize = "12vw";
+            } else {
+                const s = document.getElementById('clock-size-slider').value;
+                display.style.fontSize = s + "rem";
+            }
+        });
+
+        function initCalendarAndData() {
+            renderDaysRow();
+            loadActiveDayData();
+            renderMonthlyTimeline();
+            renderSeparatedArchives("");
+        }
+
+        function requestNotificationPermission() {
+            if ("Notification" in window) {
+                Notification.requestPermission().then(p => { if (p === "granted") showToast("🔔 ระบบแจ้งเตือนบราวเซอร์พร้อมใช้งาน!"); });
+            }
+        }
+
+        function renderDaysRow() {
+            const container = document.getElementById('days-container');
+            container.innerHTML = "";
+            const daysInMonth = new Date(curYear, curMonth, 0).getDate();
+
+            for(let d = 1; d <= daysInMonth; d++) {
+                const isSelected = d === curDay;
+                const dbKey = `cb_v7_data_${curYear}_${curMonth}_${d}`;
+                const rawData = localStorage.getItem(dbKey);
+                let hasData = rawData !== null;
+
+                let stateIndicator = "";
+                if(hasData) {
+                    const parsed = JSON.parse(rawData);
+                    const taskActive = parsed.tasks && parsed.tasks.length > 0;
+                    const workoutActive = parsed.workout && (parsed.workout.weight || parsed.workout.cardio || parsed.workout.water || parsed.workout.sleep);
+                    const dietActive = parsed.foods && parsed.foods.length > 0;
+                    const noteActive = parsed.note && parsed.note.trim() !== "";
+
+                    if(taskActive) {
+                        const allDone = parsed.tasks.every(t => t.done);
+                        stateIndicator = allDone ? "border-b-2 border-emerald-500" : "border-b-2 border-amber-500";
+                    } else if (workoutActive || dietActive || noteActive) {
+                        stateIndicator = "border-b-2 border-blue-400";
+                    }
+                }
+
+                const btn = document.createElement('button');
+                btn.className = `flex-shrink-0 w-12 h-14 flex flex-col items-center justify-center rounded-xl font-cute text-xs font-bold transition-all ${stateIndicator} ${isSelected ? 'bg-pink-500 text-black shadow-[0_0_10px_#ff007f]' : 'bg-zinc-900 text-zinc-400 hover:text-white'}`;
+                btn.innerHTML = `<span class="text-[10px] opacity-60">วัน</span><span class="text-sm font-black">${d}</span>`;
+                btn.onclick = function() { selectDay(d); };
+                container.appendChild(btn);
+            }
+        }
+
+        function selectDay(d) {
+            curDay = d;
+            renderDaysRow();
+            loadActiveDayData();
+            if(!document.getElementById('page-fitness').classList.contains('hidden')) {
+                loadFitnessDailyData();
+            }
+        }
+
+        function changeMonth(m) {
+            curMonth = m;
+            curDay = 1; 
+            document.querySelectorAll('.month-btn').forEach((btn, idx) => {
+                btn.className = `month-btn py-2 text-xs font-bold rounded-xl transition-all duration-300 ${idx === (m-1) ? 'bg-pink-500 text-black shadow-[0_0_10px_#ff007f]' : 'text-zinc-400 hover:text-pink-400'}`;
+            });
+            initCalendarAndData();
+        }
+
+        function adjustYear(val) {
+            curYear += val;
+            document.getElementById('year-input').value = curYear;
+            localStorage.setItem('cb_v7_active_year', curYear);
+            initCalendarAndData();
+            loadYearlyGoalsSeparate();
+        }
+
+        function setYear(val) {
+            if(val && !isNaN(val)) {
+                curYear = parseInt(val);
+                localStorage.setItem('cb_v7_active_year', curYear);
+                initCalendarAndData();
+                loadYearlyGoalsSeparate();
+            }
+        }
+
+        function loadActiveDayData() {
+            const dbKey = `cb_v7_data_${curYear}_${curMonth}_${curDay}`;
+            document.getElementById('current-date-title').innerText = `ปี ${curYear} / ${months[curMonth-1]} / วันที่ ${curDay}`;
+            
+            const raw = localStorage.getItem(dbKey);
+            if(raw) {
+                dayMemory = JSON.parse(raw);
+                if(!dayMemory.tasks) dayMemory.tasks = [];
+                if(!dayMemory.foods) dayMemory.foods = [];
+                if(!dayMemory.workout) dayMemory.workout = { weight: false, cardio: false, water: false, sleep: false };
+            } else {
+                dayMemory = { tasks: [], note: "", workout: { weight: false, cardio: false, water: false, sleep: false }, foods: [] };
+            }
+
+            document.getElementById('daily-note-area').value = dayMemory.note || "";
+            renderTasks();
+        }
+
+        function saveActiveDayData() {
+            const dbKey = `cb_v7_data_${curYear}_${curMonth}_${curDay}`;
+            localStorage.setItem(dbKey, JSON.stringify(dayMemory));
+            renderMonthlyTimeline();
+            renderSeparatedArchives(document.getElementById('history-master-search').value);
+        }
+
+        function renderTasks() {
+            const listContainer = document.getElementById('dynamic-tasks-list');
+            listContainer.innerHTML = "";
+            let doneCount = 0;
+
+            dayMemory.tasks.forEach((task, index) => {
+                if(task.done) doneCount++;
+                const div = document.createElement('div');
+                div.className = "flex items-center justify-between bg-black p-3 rounded-xl border border-zinc-800 text-xs";
+                div.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" ${task.done?'checked':''} onchange="toggleTaskDone(${index})" class="accent-pink-500 w-4 h-4 cursor-pointer">
+                        <span class="${task.done?'line-through text-zinc-500':'text-zinc-200'} font-medium">${task.text}</span>
+                    </div>
+                    <button onclick="deleteTask(${index})" class="text-zinc-500 hover:text-red-500 transition-colors"><i class="fa-solid fa-trash-can"></i></button>
+                `;
+                listContainer.appendChild(div);
+            });
+
+            document.getElementById('task-count').innerText = dayMemory.tasks.length;
+            const pct = dayMemory.tasks.length > 0 ? Math.round((doneCount / dayMemory.tasks.length) * 100) : 0;
+            const pctBadge = document.getElementById('progress-percent');
+            pctBadge.innerText = `${pct}%`;
+            pctBadge.className = pct === 100 ? "text-xs bg-emerald-500/20 text-emerald-400 px-3 py-1 rounded-full font-bold shadow-[0_0_10px_rgba(16,185,129,0.3)]" : "text-xs bg-pink-500/20 text-pink-400 px-3 py-1 rounded-full font-bold";
+        }
+
+        function addNewTask() {
+            const input = document.getElementById('new-task-input');
+            if(!input.value.trim()) return;
+            dayMemory.tasks.push({ text: input.value.trim(), done: false });
+            input.value = "";
+            saveActiveDayData();
+            renderTasks();
+            showToast("✅ เพิ่มภารกิจใหม่สำเร็จ!");
+        }
+
+        function toggleTaskDone(index) {
+            dayMemory.tasks[index].done = !dayMemory.tasks[index].done;
+            saveActiveDayData();
+            renderTasks();
+            checkPastDueDays();
+        }
+
+        function deleteTask(index) {
+            dayMemory.tasks.splice(index, 1);
+            saveActiveDayData();
+            renderTasks();
+            checkPastDueDays();
+        }
+
+        function saveDailyNotes() {
+            dayMemory.note = document.getElementById('daily-note-area').value;
+            saveActiveDayData();
+            showToast("🧁 บันทึกโน้ตช่วยจำสุดคิ้วท์เรียบร้อย!");
+        }
+
+        // HARDCORE FOCUS TIMER ENGINE
+        function setCustomTimer() {
+            const minutes = parseInt(document.getElementById('custom-min').value) || 0;
+            const seconds = parseInt(document.getElementById('custom-sec').value) || 0;
+
+            if (minutes === 0 && seconds === 0) {
+                showToast("❌ กรุณาระบุเวลาให้ถูกต้อง!");
+                return;
+            }
+
+            clearInterval(timerInterval);
+            timerInterval = null;
+            document.getElementById('btn-timer-start').innerText = "▶ START FOCUS";
+
+            timerRemaining = (minutes * 60) + seconds;
+            updateTimerDisplay();
+            showToast(`🎯 ตั้งเวลาโฟกัสใหม่: ${minutes} นาที ${seconds} วินาที`);
+        }
+
+        function updateTimerDisplay() {
+            const h = Math.floor(timerRemaining / 3600).toString().padStart(2, '0');
+            const m = Math.floor((timerRemaining % 3600) / 60).toString().padStart(2, '0');
+            const s = (timerRemaining % 60).toString().padStart(2, '0');
+            document.getElementById('timer-display').innerText = `${h}:${m}:${s}`;
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('btn-timer-start');
+            const labelEl = document.getElementById('active-focus-label');
+            const targetText = document.getElementById('timer-focus-target').value.trim();
+
+            if(timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                btn.innerText = "▶ START FOCUS";
+                labelEl.classList.add('hidden');
+                showToast("⏸ หยุดเวลาโฟกัสชั่วคราว");
+            } else {
+                if(timerRemaining <= 0) { showToast("❌ กรุณาตั้งเวลาใหม่!"); return; }
+                
+                if(targetText) {
+                    labelEl.innerText = `🔥 กำลังโฟกัส: ${targetText}`;
+                    labelEl.classList.remove('hidden');
+                } else {
+                    labelEl.classList.add('hidden');
+                }
+
+                btn.innerText = "⏸ PAUSE FOCUS";
+                showToast("🚀 เริ่มต้นระบบโฟกัสขีดสุด!");
+                timerInterval = setInterval(() => {
+                    timerRemaining--;
+                    updateTimerDisplay();
+                    if(timerRemaining <= 0) {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        btn.innerText = "▶ START FOCUS";
+                        labelEl.classList.add('hidden');
+                        fireAlarmNotification();
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerRemaining = 25 * 60;
+            document.getElementById('btn-timer-start').innerText = "▶ START FOCUS";
+            document.getElementById('active-focus-label').classList.add('hidden');
+            updateTimerDisplay();
+            stopAlarmSound();
+            showToast("🔄 รีเซ็ตตัวนับเวลาเรียบร้อย");
+        }
+
+        // AUDIO CONTROLS & LOOPS (เล่นต่อเนื่องยาวนานจนกว่าจะกดปิด)
+        function uploadCustomAudio(event) {
+            const file = event.target.files[0];
+            if(file) {
+                if(customAudioBlobUrl) { URL.revokeObjectURL(customAudioBlobUrl); }
+                customAudioBlobUrl = URL.createObjectURL(file);
+                document.getElementById('sound-select').value = "custom";
+                showToast("📁 ติดตั้งไฟล์เสียงส่วนตัวลงระบบแล้ว!");
+            }
+        }
+
+        function checkSoundSelectType() {
+            const type = document.getElementById('sound-select').value;
+            if(type === 'custom' && !customAudioBlobUrl) {
+                showToast("⚠️ คุณยังไม่ได้อัปโหลดไฟล์เสียงของตัวเอง!");
+            }
+        }
+
+        function triggerAlarm(type) {
+            stopAlarmSound();
+            if(type === 'custom') {
+                if(customAudioBlobUrl) {
+                    userAudioElement.src = customAudioBlobUrl;
+                    userAudioElement.loop = true; // บังคับให้เล่นวนซ้ำไปเรื่อยๆ จนกว่าจะกดหยุด
+                    userAudioElement.volume = 1.0;
+                    userAudioElement.play().catch(e => console.log("Audio Play Error:", e));
+                    toggleAlarmButtons(true);
+                } else {
+                    triggerSynthAlarm('cyber'); 
+                }
+            } else {
+                triggerSynthAlarm(type);
+            }
+        }
+
+        function triggerSynthAlarm(type) {
+            if(!audioCtx) { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+            if(alarmOscillator) { stopAlarmSound(); }
+
+            // เพื่อความยั่งยืนของเสียงสังเคราะห์ เราสร้างฟังก์ชันลูปเสียงผ่าน Interval สลับความถี่ไปเรื่อยๆ ให้หนวกหูจนกว่าจะปิด
+            audioCtx.resume();
+            
+            const playPulse = () => {
+                if (!isTestingSound && timerRemaining > 0) return; // การ์ดกันเสียงหลงฤดู
+                
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                if (type === 'cyber') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(1100, audioCtx.currentTime + 0.3);
+                    gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                } else {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(350, audioCtx.currentTime);
+                    gainNode.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                }
+
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            };
+
+            // เล่นจังหวะแรกทันที และตั้งเวลาลูปต่อเนื่องทุกๆ 500ms (ไม่มีหยุดจนกว่าตัวแปรจดบันทึกจะล้าง)
+            playPulse();
+            alarmOscillator = setInterval(playPulse, 500);
+            toggleAlarmButtons(true);
+        }
+
+        function testSound() {
+            isTestingSound = true;
+            const sType = document.getElementById('sound-select').value;
+            triggerAlarm(sType);
+            showToast("⚙️ กำลังทดสอบสัญญาณเสียงเตือน (ยาว 30 วินาที)...");
+            // ปุ่มทดสอบจะดับลงเองหลังจาก 30 วินาทีตามใจสั่ง
+            setTimeout(() => { 
+                if(isTestingSound) {
+                    stopAlarmSound(); 
+                    showToast("🔇 จบการทดสอบเสียงเตือนอัตโนมัติ");
+                }
+            }, 30000); 
+        }
+
+        function toggleAlarmButtons(show) {
+            if(show) {
+                document.getElementById('stop-alarm-btn').classList.remove('hidden');
+            } else {
+                document.getElementById('stop-alarm-btn').classList.add('hidden');
+            }
+        }
+
+        function fireAlarmNotification() {
+            isTestingSound = false;
+            const sType = document.getElementById('sound-select').value;
+            const targetText = document.getElementById('timer-focus-target').value.trim();
+            
+            // ใส่ข้อความลงในหน้าต่าง Pop-up กลางจอ
+            if(targetText) {
+                document.getElementById('modal-focus-target').innerText = `ภารกิจที่ทำสำเร็จ: "${targetText}"`;
+            } else {
+                document.getElementById('modal-focus-target').innerText = `"หมดเวลาการโฟกัสแล้ว ออกไปผ่อนคลายร่างกายกันเถอะนะ!"`;
+            }
+
+            // แสดงหน้าต่างโมดอลเตือนขนาดใหญ่ ยึดตรงกลางหน้าจอทันที
+            document.getElementById('times-up-modal').classList.remove('hidden');
+
+            // ลั่นเสียงเพลงแบบไม่รู้จบ
+            triggerAlarm(sType);
+
+            if ("Notification" in window && Notification.permission === "granted") {
+                new Notification("⚡ FOCUS COMPLETED!", { body: targetText ? `สำเร็จงาน: ${targetText}` : "หมดเวลาการโฟกัสแล้ว พักผ่อนสายตากันเถอะครับ!" });
+            }
+        }
+
+        function stopAlarmSound() {
+            isTestingSound = false;
+            // ปิดเสียงสังเคราะห์
+            if (alarmOscillator) {
+                clearInterval(alarmOscillator);
+                alarmOscillator = null;
+            }
+            // ปิดเสียงไฟล์อัปโหลด
+            userAudioElement.pause();
+            userAudioElement.currentTime = 0;
+            
+            // ซ่อนปุ่มและหน้าต่างแจ้งเตือนกลางจอทั้งหมด
+            toggleAlarmButtons(false);
+            document.getElementById('times-up-modal').classList.add('hidden');
+            
+            // หากอยู่ในโหมด Fullscreen ให้ยกเลิกเพื่อกลับสู่หน้าจอหลักสวยๆ
+            if (document.fullscreenElement) {
+                document.exitFullscreen();
+            }
+            showToast("🔇 ปิดสัญญาณแจ้งเตือนเรียบร้อย");
+        }
+
+        // DIGITAL DETOX LOGIC
+        function cycleDetoxSuggestion() {
+            const idx = Math.floor(Math.random() * detoxIdeas.length);
+            document.getElementById('detox-suggestion').innerText = `"${detoxIdeas[idx]}"`;
+        }
+
+        function startDetoxMode() {
+            document.getElementById('detox-normal-view').classList.add('hidden');
+            document.getElementById('detox-active-view').classList.remove('hidden');
+            detoxTimeLeft = 15 * 60;
+            
+            detoxInterval = setInterval(() => {
+                detoxTimeLeft--;
+                const m = Math.floor(detoxTimeLeft / 60).toString().padStart(2, '0');
+                const s = (detoxTimeLeft % 60).toString().padStart(2, '0');
+                document.getElementById('detox-timer-lbl').innerText = `${m}:${s}`;
+
+                if(detoxTimeLeft <= 0) {
+                    clearInterval(detoxInterval);
+                    stopDetoxMode();
+                    showToast("🎉 ยินดีด้วยคุณผ่านความท้าทายไม่เล่นมือถือ!");
+                }
+            }, 1000);
+        }
+
+        function stopDetoxMode() {
+            clearInterval(detoxInterval);
+            detoxInterval = null;
+            document.getElementById('detox-active-view').classList.add('hidden');
+            document.getElementById('detox-normal-view').classList.remove('hidden');
+            cycleDetoxSuggestion();
+        }
+
+        // HEALTH PROFILE & DISCIPLINE
+        function calculateFitnessMetrics() {
+            const w = parseFloat(document.getElementById('fit-weight').value) || 0;
+            const h = parseFloat(document.getElementById('fit-height').value) || 0;
+            const a = parseInt(document.getElementById('fit-age').value) || 0;
+            const gender = document.getElementById('fit-gender').value;
+            const act = parseFloat(document.getElementById('fit-activity').value) || 1.2;
+            const goal = document.getElementById('fit-goal').value;
+
+            if(!w || !h || !a) return;
+
+            let bmr = gender === 'male' ? (66.47 + (13.75 * w) + (5.003 * h) - (6.755 * a)) : (655.1 + (9.563 * w) + (1.85 * h) - (4.676 * a));
+            const tdee = bmr * act;
+            let target = goal === 'lose' ? tdee - 450 : (goal === 'gain' ? tdee + 400 : tdee);
+
+            document.getElementById('res-bmr').innerText = `${Math.round(bmr)} kcal`;
+            document.getElementById('res-tdee').innerText = `${Math.round(tdee)} kcal`;
+            document.getElementById('res-target-calories').innerText = Math.round(target);
+        }
+
+        function saveFitnessProfile() {
+            const p = {
+                w: document.getElementById('fit-weight').value,
+                h: document.getElementById('fit-height').value,
+                a: document.getElementById('fit-age').value,
+                g: document.getElementById('fit-gender').value,
+                act: document.getElementById('fit-activity').value,
+                med: document.getElementById('fit-medical').value,
+                goal: document.getElementById('fit-goal').value
+            };
+            localStorage.setItem('cb_v7_fit_profile', JSON.stringify(p));
+            showToast("🧬 บันทึกฐานข้อมูลสรีระร่างกายหลักเรียบร้อย!");
+            renderMonthlyTimeline();
+            renderSeparatedArchives("");
+        }
+
+        function loadFitnessProfile() {
+            const raw = localStorage.getItem('cb_v7_fit_profile');
+            if(raw) {
+                const p = JSON.parse(raw);
+                document.getElementById('fit-weight').value = p.w;
+                document.getElementById('fit-height').value = p.h;
+                document.getElementById('fit-age').value = p.a;
+                document.getElementById('fit-gender').value = p.g;
+                document.getElementById('fit-activity').value = p.act;
+                document.getElementById('fit-medical').value = p.med || "";
+                document.getElementById('fit-goal').value = p.goal;
+            }
+            calculateFitnessMetrics();
+        }
+
+        function loadFitnessDailyData() {
+            document.getElementById('ex-check-weight').checked = dayMemory.workout?.weight || false;
+            document.getElementById('ex-check-cardio').checked = dayMemory.workout?.cardio || false;
+            document.getElementById('ex-check-water').checked = dayMemory.workout?.water || false;
+            document.getElementById('ex-check-sleep').checked = dayMemory.workout?.sleep || false;
+            renderFoods();
+        }
+
+        function saveFitnessDailyData() {
+            dayMemory.workout = {
+                weight: document.getElementById('ex-check-weight').checked,
+                cardio: document.getElementById('ex-check-cardio').checked,
+                water: document.getElementById('ex-check-water').checked,
+                sleep: document.getElementById('ex-check-sleep').checked
+            };
+            saveActiveDayData();
+            renderDaysRow();
+        }
+
+        function renderFoods() {
+            const container = document.getElementById('food-list-container');
+            container.innerHTML = "";
+            let totalCal = 0;
+
+            dayMemory.foods.forEach((item, index) => {
+                totalCal += item.cal;
+                const div = document.createElement('div');
+                div.className = "flex justify-between items-center bg-black px-3 py-2 rounded-xl border border-zinc-800 text-xs";
+                div.innerHTML = `
+                    <span class="text-zinc-300 font-medium">🍴 ${item.name}</span>
+                    <div class="flex items-center gap-3">
+                        <span class="text-orange-400 font-bold">${item.cal} kcal</span>
+                        <button onclick="removeFood(${index})" class="text-zinc-500 hover:text-red-500 transition-colors"><i class="fa-solid fa-circle-xmark"></i></button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            document.getElementById('food-total-cal-badge').innerText = `${totalCal} kcal`;
+        }
+
+        function addFoodItem() {
+            const nameIn = document.getElementById('food-name-input');
+            const calIn = document.getElementById('food-cal-input');
+            if(!nameIn.value.trim() || !calIn.value) return;
+
+            dayMemory.foods.push({ name: nameIn.value.trim(), cal: parseInt(calIn.value) || 0 });
+            nameIn.value = ""; calIn.value = "";
+            saveActiveDayData();
+            renderFoods();
+            renderDaysRow();
+            showToast("🍏 บันทึกรายการอาหารเรียบร้อย!");
+        }
+
+        function removeFood(idx) {
+            dayMemory.foods.splice(idx, 1);
+            saveActiveDayData();
+            renderFoods();
+            renderDaysRow();
+        }
+
+        // SAVINGS SYSTEM LOGIC
+        function saveSavingsGoals(goalsArr) {
+            localStorage.setItem('cb_v7_savings_goals', JSON.stringify(goalsArr));
+            renderSavingsGoals();
+            renderSeparatedArchives("");
+        }
+
+        function loadSavingsGoals() {
+            return localStorage.getItem('cb_v7_savings_goals') ? JSON.parse(localStorage.getItem('cb_v7_savings_goals')) : [];
+        }
+
+        function addSavingsGoal() {
+            const nameEl = document.getElementById('save-item-name');
+            const targetEl = document.getElementById('save-item-target');
+            if(!nameEl.value.trim() || !targetEl.value) { showToast("❌ ข้อมูลไม่ครบถ้วน!"); return; }
+
+            let currentGoals = loadSavingsGoals();
+            currentGoals.push({ id: Date.now(), name: nameEl.value.trim(), target: parseFloat(targetEl.value) || 0, current: 0 });
+            nameEl.value = ""; targetEl.value = "";
+            saveSavingsGoals(currentGoals);
+            showToast("💰 สร้างกระปุกออมเงินชิ้นใหม่สำเร็จ!");
+        }
+
+        function renderSavingsGoals() {
+            const container = document.getElementById('savings-list');
+            container.innerHTML = "";
+            const goals = loadSavingsGoals();
+
+            goals.forEach(g => {
+                const pct = g.target > 0 ? Math.min(Math.round((g.current / g.target) * 100), 100) : 0;
+                const card = document.createElement('div');
+                card.className = "bg-black p-4 rounded-2xl border border-zinc-800 space-y-3 relative";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="text-white font-cute text-sm font-bold">🎁 ${g.name}</h4>
+                            <p class="text-[11px] text-cyan-400 font-mono">เป้าหมาย: ${g.target.toLocaleString()} บาท</p>
+                        </div>
+                        <button onclick="deleteSavingsGoal(${g.id})" class="text-zinc-600 hover:text-red-500 text-xs transition-colors"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[11px] font-bold text-zinc-400 mb-1">
+                            <span>เก็บได้: ${g.current.toLocaleString()} บ.</span>
+                            <span class="text-cyan-400">${pct}%</span>
+                        </div>
+                        <div class="w-full bg-zinc-900 rounded-full h-2 overflow-hidden">
+                            <div class="bg-gradient-to-r from-cyan-500 to-blue-500 h-2 rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <input type="number" id="amt-input-${g.id}" placeholder="จำนวนเงิน" class="w-full bg-zinc-900 border border-zinc-800 text-xs px-2 py-1.5 rounded-lg text-white text-center">
+                        <button onclick="updateSavingsAmount(${g.id}, 1)" class="bg-emerald-500 text-black text-xs font-bold px-2 py-1 rounded-lg hover:bg-emerald-600">+ ฝาก</button>
+                        <button onclick="updateSavingsAmount(${g.id}, -1)" class="bg-zinc-800 text-red-400 text-xs font-bold px-2 py-1 rounded-lg hover:bg-red-500 hover:text-black">- ถอน</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function updateSavingsAmount(id, direction) {
+            const input = document.getElementById(`amt-input-${id}`);
+            const amount = parseFloat(input.value) || 0;
+            if(amount <= 0) return;
+
+            let goals = loadSavingsGoals();
+            const idx = goals.findIndex(g => g.id === id);
+            if(idx !== -1) {
+                goals[idx].current += (amount * direction);
+                if(goals[idx].current < 0) goals[idx].current = 0;
+                input.value = "";
+                saveSavingsGoals(goals);
+                showToast(direction > 0 ? "💰 หยอดกระปุกเงินออมสำเร็จ!" : "💸 ถอนเงินออกมาใช้งาน");
+            }
+        }
+
+        function deleteSavingsGoal(id) {
+            if(confirm("ต้องการลบเป้าหมายออมเงินนี้ใช่ไหม?")) {
+                let goals = loadSavingsGoals();
+                goals = goals.filter(g => g.id !== id);
+                saveSavingsGoals(goals);
+                showToast("🗑️ ลบเป้าหมายการออมแล้ว");
+            }
+        }
+
+        function saveYearlyGoalsSeparate() {
+            const data = {
+                career: document.getElementById('v-text-career').value,
+                money: document.getElementById('v-text-money').value,
+                health: document.getElementById('v-text-health').value
+            };
+            localStorage.setItem(`cb_v7_annual_goals_${curYear}`, JSON.stringify(data));
+            showToast(`🎯 บันทึกปณิธานรายปี ค.ศ. ${curYear} สำเร็จ!`);
+        }
+
+        function loadYearlyGoalsSeparate() {
+            document.getElementById('v-page-year-lbl').innerText = curYear;
+            const raw = localStorage.getItem(`cb_v7_annual_goals_${curYear}`);
+            if(raw) {
+                const data = JSON.parse(raw);
+                document.getElementById('v-text-career').value = data.career || "";
+                document.getElementById('v-text-money').value = data.money || "";
+                document.getElementById('v-text-health').value = data.health || "";
+            } else {
+                document.getElementById('v-text-career').value = "";
+                document.getElementById('v-text-money').value = "";
+                document.getElementById('v-text-health').value = "";
+            }
+        }
+
+        // SEPARATED ARCHIVES SYSTEM
+        function triggerMasterSearch() {
+            const q = document.getElementById('history-master-search').value.toLowerCase();
+            renderSeparatedArchives(q);
+        }
+
+        function renderSeparatedArchives(filterQuery = "") {
+            const tasksZone = document.getElementById('archive-tasks-zone');
+            const notesZone = document.getElementById('archive-notes-zone');
+            const healthZone = document.getElementById('archive-health-zone');
+            const savingsZone = document.getElementById('archive-savings-zone');
+
+            tasksZone.innerHTML = ""; notesZone.innerHTML = ""; healthZone.innerHTML = ""; savingsZone.innerHTML = "";
+
+            const goals = loadSavingsGoals();
+            goals.forEach(g => {
+                if(filterQuery && !g.name.toLowerCase().includes(filterQuery)) return;
+                const div = document.createElement('div');
+                div.className = "bg-black p-2 rounded-xl border border-zinc-800 flex justify-between items-center";
+                div.innerHTML = `<span>🎁 ${g.name}</span> <span class="text-cyan-400 font-bold">${g.current.toLocaleString()}/${g.target.toLocaleString()} บ.</span>`;
+                savingsZone.appendChild(div);
+            });
+            if(savingsZone.innerHTML === "") savingsZone.innerHTML = `<p class="text-zinc-600 text-center py-2">ไม่มีข้อมูลเป้าหมายเงินออม</p>`;
+
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith("cb_v7_data_")) {
+                    const parsed = JSON.parse(localStorage.getItem(key));
+                    const tokens = key.split("_");
+                    const y = tokens[3], m = tokens[4], d = tokens[5];
+                    const dateLbl = `${d}/${m}/${y}`;
+
+                    if(parsed.tasks && parsed.tasks.length > 0) {
+                        parsed.tasks.forEach(t => {
+                            if(filterQuery && !t.text.toLowerCase().includes(filterQuery)) return;
+                            const dBox = document.createElement('div');
+                            dBox.className = "bg-black p-2 rounded-xl border border-zinc-800 flex justify-between items-center";
+                            dBox.innerHTML = `<div><span class="text-zinc-500 font-mono text-[10px] block">${dateLbl}</span><span class="${t.done?'line-through text-zinc-500':'text-zinc-200'}">${t.text}</span></div> <span class="${t.done?'text-emerald-400':'text-amber-500'} font-bold">${t.done?'เสร็จ':'ค้าง'}</span>`;
+                            tasksZone.appendChild(dBox);
+                        });
+                    }
+
+                    if(parsed.note && parsed.note.trim() !== "") {
+                        if(!filterQuery || parsed.note.toLowerCase().includes(filterQuery)) {
+                            const dBox = document.createElement('div');
+                            dBox.className = "bg-black p-2 rounded-xl border border-zinc-800";
+                            dBox.innerHTML = `<span class="text-zinc-500 font-mono text-[10px] block">${dateLbl}</span><p class="text-amber-200 font-diary">${parsed.note}</p>`;
+                            notesZone.appendChild(dBox);
+                        }
+                    }
+
+                    const hasWorkout = parsed.workout && (parsed.workout.weight || parsed.workout.cardio || parsed.workout.water || parsed.workout.sleep);
+                    const hasFood = parsed.foods && parsed.foods.length > 0;
+
+                    if(hasWorkout || hasFood) {
+                        let htmlChunk = `<span class="text-zinc-500 font-mono text-[10px] block">${dateLbl}</span>`;
+                        if(hasWorkout) {
+                            htmlChunk += `<div class="text-blue-400 flex flex-wrap gap-1 mt-0.5">`;
+                            if(parsed.workout.weight) htmlChunk += `<span class="bg-blue-950 px-1.5 py-0.5 rounded text-[10px]">🏋️ เวท</span>`;
+                            if(parsed.workout.cardio) htmlChunk += `<span class="bg-blue-950 px-1.5 py-0.5 rounded text-[10px]">🏃 คาร์ดิโอ</span>`;
+                            if(parsed.workout.water) htmlChunk += `<span class="bg-blue-950 px-1.5 py-0.5 rounded text-[10px]">💧 ดื่มน้ำ</span>`;
+                            if(parsed.workout.sleep) htmlChunk += `<span class="bg-blue-950 px-1.5 py-0.5 rounded text-[10px]">😴 นอนอิ่ม</span>`;
+                            htmlChunk += `</div>`;
+                        }
+                        if(hasFood) {
+                            parsed.foods.forEach(f => {
+                                if(filterQuery && !f.name.toLowerCase().includes(filterQuery)) return;
+                                htmlChunk += `<div class="text-[11px] text-orange-400 mt-1">🍴 ${f.name} (${f.cal}แคล)</div>`;
+                            });
+                        }
+
+                        if(!filterQuery || htmlChunk.toLowerCase().includes(filterQuery)) {
+                            const dBox = document.createElement('div');
+                            dBox.className = "bg-black p-2 rounded-xl border border-zinc-800";
+                            dBox.innerHTML = htmlChunk;
+                            healthZone.appendChild(dBox);
+                        }
+                    }
+                }
+            }
+
+            if(tasksZone.innerHTML === "") tasksZone.innerHTML = `<p class="text-zinc-600 text-center py-2">ไม่มีประวัติรายการงาน</p>`;
+            if(notesZone.innerHTML === "") notesZone.innerHTML = `<p class="text-zinc-600 text-center py-2">ไม่มีประวัติการบันทึกข้อความ</p>`;
+            if(healthZone.innerHTML === "") healthZone.innerHTML = `<p class="text-zinc-600 text-center py-2">ไม่มีประวัติกิจกรรมสุขภาพ/อาหาร</p>`;
+        }
+
+        function renderMonthlyTimeline() {
+            const container = document.getElementById('monthly-history-log');
+            container.innerHTML = "";
+            let dataFound = false;
+
+            const daysInMonth = new Date(curYear, curMonth, 0).getDate();
+            for(let d = 1; d <= daysInMonth; d++) {
+                const dbKey = `cb_v7_data_${curYear}_${curMonth}_${d}`;
+                const raw = localStorage.getItem(dbKey);
+                
+                if(raw) {
+                    const parsed = JSON.parse(raw);
+                    const totalT = parsed.tasks?.length || 0;
+                    const doneT = parsed.tasks?.filter(t => t.done).length || 0;
+                    const hasNote = parsed.note && parsed.note.trim() !== "";
+                    const foodCount = parsed.foods?.length || 0;
+                    const hasWorkout = parsed.workout && (parsed.workout.weight || parsed.workout.cardio || parsed.workout.water || parsed.workout.sleep);
+
+                    if(totalT > 0 || hasNote || foodCount > 0 || hasWorkout) {
+                        dataFound = true;
+                        const card = document.createElement('div');
+                        card.className = "bg-black p-4 rounded-2xl border border-zinc-800 text-xs relative flex flex-col justify-between";
+                        card.innerHTML = `
+                            <div>
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-pink-500 font-cute font-bold text-sm">📅 วันที่ ${d} ${months[curMonth-1]}</span>
+                                    <span class="text-[10px] bg-zinc-800 text-zinc-400 px-2 py-0.5 rounded-full">${curYear}</span>
+                                </div>
+                                <div class="space-y-1 text-zinc-400 text-[11px]">
+                                    <div><i class="fa-solid fa-list-check w-4"></i> งานสำเร็จ: <span class="text-white font-bold">${doneT}/${totalT}</span></div>
+                                    <div><i class="fa-solid fa-utensils w-4"></i> เมนูทานไป: <span class="text-orange-400 font-bold">${foodCount} เมนู</span></div>
+                                    <div><i class="fa-solid fa-heart-pulse w-4"></i> วินัยสุขภาพ: <span class="${hasWorkout?'text-blue-400':'text-zinc-600'} font-bold">${hasWorkout?'ติ๊กบันทึกแล้ว':'ยังไม่มีบันทึก'}</span></div>
+                                    <div><i class="fa-solid fa-file-lines w-4"></i> โน้ตความจำ: <span class="${hasNote?'text-emerald-400 font-bold':'text-zinc-600'}">${hasNote?'มีจดโน้ตคิ้วท์ๆ':'ไม่มี'}</span></div>
+                                </div>
+                            </div>
+                            <button onclick="warpToDate(${curYear}, ${curMonth}, ${d})" class="w-full mt-3 bg-zinc-900 border border-zinc-800 hover:border-pink-500 text-zinc-300 hover:text-pink-500 py-1.5 rounded-xl font-bold transition-all text-[11px]">📝 เปิดจัดการข้อมูลวันเลือก</button>
+                        `;
+                        container.appendChild(card);
+                    }
+                }
+            }
+
+            if(!dataFound) {
+                container.innerHTML = `<div class="col-span-full text-center text-zinc-600 text-xs py-8">🫙 เดือนนี้ยังไม่มีประวัติกิจกรรมใดๆ ในระบบแพลนเนอร์</div>`;
+            }
+        }
+
+        function warpToDate(y, m, d) {
+            curYear = y; curMonth = m; curDay = d;
+            document.getElementById('year-input').value = y;
+            localStorage.setItem('cb_v7_active_year', y);
+            initCalendarAndData();
+            switchTab('daily');
+            showToast(`🛸 วาร์ปมาจัดการข้อมูลวันที่ ${d}/${m}/${y} สำเร็จ!`);
+        }
+
+        function checkPastDueDays() {
+            const today = new Date();
+            const cY = today.getFullYear(); const cM = today.getMonth() + 1; const cD = today.getDate();
+            let foundPastDue = false;
+
+            if (curYear === cY && curMonth === cM) {
+                for (let d = 1; d < cD; d++) {
+                    const raw = localStorage.getItem(`cb_v7_data_${cY}_${cM}_${d}`);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed.tasks && parsed.tasks.some(t => !t.done)) { foundPastDue = true; break; }
+                    }
+                }
+            }
+            document.getElementById('past-due-banner').className = foundPastDue ? "bg-gradient-to-r from-amber-600 to-red-600 text-white text-xs font-bold px-6 py-2.5 text-center flex items-center justify-center gap-2 shadow-lg animate-pulse" : "hidden";
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content-zone').forEach(el => el.classList.add('hidden'));
+            document.getElementById('btn-tab-daily').className = "bg-black text-zinc-400 hover:text-pink-400 py-3 rounded-xl font-cute font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300";
+            document.getElementById('btn-tab-fitness').className = "bg-black text-zinc-400 hover:text-emerald-400 py-3 rounded-xl font-cute font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300";
+            document.getElementById('btn-tab-vision').className = "bg-black text-zinc-400 hover:text-cyan-400 py-3 rounded-xl font-cute font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300";
+            document.getElementById('btn-tab-history').className = "bg-black text-zinc-400 hover:text-purple-400 py-3 rounded-xl font-cute font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300";
+
+            if (tabName === 'daily') {
+                document.getElementById('page-daily').classList.remove('hidden');
+                document.getElementById('btn-tab-daily').className = "tab-active py-3 rounded-xl font-cute font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300";
+            } else if (tabName === 'fitness') {
+                document.getElementById('page-fitness').classList.remove('hidden');
+                document.getElementById('btn-tab-fitness').className = "tab-active py-3 rounded-xl font-cute font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300";
+                loadFitnessDailyData();
+            } else if (tabName === 'vision') {
+                document.getElementById('page-vision').classList.remove('hidden');
+                document.getElementById('btn-tab-vision').className = "tab-active py-3 rounded-xl font-cute font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300";
+                renderSavingsGoals();
+            } else if (tabName === 'history') {
+                document.getElementById('page-history').classList.remove('hidden');
+                document.getElementById('btn-tab-history').className = "tab-active py-3 rounded-xl font-cute font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300";
+                renderSeparatedArchives(document.getElementById('history-master-search').value);
+                renderMonthlyTimeline();
+            }
+        }
+
+        function toggleAdminPanel() { document.getElementById('admin-panel').classList.toggle('hidden'); }
+
+        function factoryReset() {
+            if(confirm("🚨 รีเซ็ตล้างระบบ ข้อมูลทั้งหมดจะหายถาวร! ยืนยันหรือไม่?")) {
+                localStorage.clear();
+                window.location.reload();
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.className = "fixed bottom-6 right-6 bg-pink-500 text-black text-xs font-bold px-5 py-3 rounded-xl shadow-[0_0_15px_#ff007f] transform translate-y-0 opacity-100 transition-all duration-300 z-50";
+            setTimeout(() => {
+                toast.className = "fixed bottom-6 right-6 bg-pink-500 text-black text-xs font-bold px-5 py-3 rounded-xl shadow-[0_0_15px_#ff007f] transform translate-y-24 opacity-0 transition-all duration-300 z-50";
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
